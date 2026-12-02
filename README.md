@@ -4,7 +4,7 @@ A `cron`-compatible command-line tool to create `QEMU/KVM/libvirt` (compressed) 
 
 ## Provisioning & Setup
 
-QEMU/KVM/libvirt `file`-backed disks tend to grow big, they perform `better` when deployed to `xfs`-formatted block device
+QEMU/KVM/libvirt `file`-backed disks tend to grow big, they perform `better` when deployed to `xfs`-formatted block device (see [examples](https://github.com/aashipov/vm-images))
 
 Check [HEADLESS.md](./HEADLESS.md), [TEST.md](./TEST.md) for configuration cookbook
 
@@ -23,7 +23,7 @@ Configuration is stored in `.env` file. Craft one from a template `cp .env.templ
 
 ## Workflow
 
-Initiate backup (with console or via `cron`):
+Initiate backup (with console or via `cron`, under the hood calls `virsh backup-begin...` for live/running VMs, `qemu-img convert...` for shutdown ones):
 
 ```sh
 ./bc.sh
