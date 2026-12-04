@@ -401,6 +401,9 @@ create_running() {
     is_writable "${RUNNING_FILE}"
 }
 
+# ------------------------------------------------------------
+#  Normal exit, release the lock handler
+# ------------------------------------------------------------
 rm_running() {
     # removes the marker/lock file ${RUNNING_FILE}
     rm -f "${RUNNING_FILE}"
@@ -684,7 +687,7 @@ validate_backups() {
 #  Kill the the backup jobs
 # ------------------------------------------------------------
 kill_backup_jobs() {
-    log "Kill backup jobs start"
+    log "Kill online backup jobs start"
     for VM_NAME_TO_BACK_UP in ${VM_NAMES_TO_BACK_UP}
     do
         if virsh domstate "${VM_NAME_TO_BACK_UP}" | grep -q "running"
@@ -695,11 +698,14 @@ kill_backup_jobs() {
             log "${VM_NAME_TO_BACK_UP} is not running, skipping"
         fi
     done
-    log "Kill backup jobs finish"
+    log "Kill online backup jobs finish"
+    log "Kill offline backup jobs start"
+    pgrep -f qemu-img | xargs kill -KILL || true
+    log "Kill offline backup jobs finish"
 }
 
 # ------------------------------------------------------------
-#  Trap handler — aborts backup jobs and removes lock on SIGINT/SIGTERM
+#  Cleanup on interrupt handler — aborts backup jobs and removes lock on SIGINT/SIGTERM
 # ------------------------------------------------------------
 cleanup_on_exit() {
     kill_backup_jobs

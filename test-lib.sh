@@ -93,12 +93,12 @@ check_dot_env_file() {
     fi
     if ! grep -q '^TEST_HOSTNAME=' "${BASE_DIR}/.env"
     then
-        printf '\n' >> .env
+        printf '\n' >> "${BASE_DIR}/.env"
         cat "${BASE_DIR}/.test.env.template" >> "${BASE_DIR}/.env"
     fi
     if [ -n "${DISTRO}" ]
     then
-        sed -i "s|^TEST_HOSTNAME=.*|TEST_HOSTNAME=${DISTRO}|" .env
+        sed -i "s|^TEST_HOSTNAME=.*|TEST_HOSTNAME=${DISTRO}|" "${BASE_DIR}/.env"
     fi
 }
 
@@ -378,7 +378,7 @@ arch_install_if_missing() {
     then
         for package in ${1}
         do
-            if ! pacman -Qi "${package}" &> /dev/null
+            if ! pacman -Qi "${package}" >/dev/null 2>&1
             then
                 sudo pacman --noconfirm -S "${package}"
             fi
@@ -391,7 +391,7 @@ arch_remove_if_installed() {
     then
         for package in ${1}
         do
-            if pacman -Qi "${package}" &> /dev/null
+            if pacman -Qi "${package}" >/dev/null 2>&1
             then
                 sudo pacman --noconfirm -Rns "${package}"
             fi
@@ -473,7 +473,7 @@ artix_privileged() {
 alpine_privileged() {
     doas apk update
     doas apk upgrade
-    doas apk add sudo cronie git rsync acl qemu-system-x86_64 qemu-ui-gtk qemu-audio-pa libvirt-daemon libvirt-client tree curl mc openssh qemu-guest-agent networkmanager networkmanager-cli vim dnsmasq qemu-img virt-install openssl
+    doas apk add sudo cronie git rsync acl qemu-system-x86_64 qemu-ui-gtk qemu-audio-pa libvirt-daemon libvirt-client tree curl mc openssh qemu-guest-agent networkmanager networkmanager-cli vim dnsmasq qemu-img virt-install virt-manager openssl
     doas apk add weston weston-backend-drm weston-backend-wayland weston-shell-desktop freerdp openbox chromium firefox thunar xfce4-terminal xfce4-taskmanager mousepad gvfs gvfs-smb dmenu xrdp xorgxrdp dbus polkit fontconfig font-liberation font-dejavu #font-noto
     doas setup-xorg-base
     doas rc-service xrdp start
@@ -535,7 +535,7 @@ EOF
 # ------------------------------------------------------------
 configure_testbed_certificates() {
     mkdir -p "${BASE_DIR}/home/.xrdp/"
-    if [ ! -e ${BASE_DIR}/home/.ssh/id_rsa ]
+    if [ ! -e "${BASE_DIR}/home/.ssh/id_rsa" ]
     then
         fail_internal "No ${BASE_DIR}/home/.ssh/id_rsa"
     fi
@@ -543,7 +543,7 @@ configure_testbed_certificates() {
     then
         cp "${BASE_DIR}/home/.ssh/id_rsa" "${BASE_DIR}/home/.xrdp/key.pem"
         ssh-keygen -p -m PEM -f "${BASE_DIR}/home/.xrdp/key.pem" -N ""
-        openssl req -x509 -new -batch -key "${BASE_DIR}/home/.xrdp/key.pem" -out "${BASE_DIR}/home/.xrdp/cert.pem" -days 3650 -subj "/CN=${TEST_APP_NAME}" -addext "subjectAltName=DNS::*.dummy.org"
+        openssl req -x509 -new -batch -key "${BASE_DIR}/home/.xrdp/key.pem" -out "${BASE_DIR}/home/.xrdp/cert.pem" -days 3650 -subj "/CN=${TEST_APP_NAME}" -addext "subjectAltName=DNS:*.dummy.org"
     fi
 }
 
@@ -552,16 +552,21 @@ configure_testbed_certificates() {
 #  If configure_testbed_ssh is not possible (e.g., non-Linux host)
 # ------------------------------------------------------------
 configure_vm_ssh() {
-    sudo mv /usr/bin/ssh-keygen /usr/bin/ssh-keygen.real
-cat << 'EOF' | sudo tee /usr/bin/ssh-keygen
+    if [ ! -e /usr/bin/ssh-keygen.real ]
+    then
+        sudo mv /usr/bin/ssh-keygen /usr/bin/ssh-keygen.real
+    fi
+    if ! grep -q 'ssh-keygen.real' /usr/bin/ssh-keygen 2>/dev/null
+    then
+        sudo tee /usr/bin/ssh-keygen <<'EOF' >/dev/null
 #!/bin/sh
-# Blocks all automatic generation (ssh-keygen -A during boot or cloud-init provisioning)
 case "$*" in
     *-A*) exit 0 ;;
     *) exec /usr/bin/ssh-keygen.real "$@" ;;
 esac
 EOF
-    sudo chmod +x /usr/bin/ssh-keygen
+        sudo chmod +x /usr/bin/ssh-keygen
+    fi
     mkdir -p "${HOME}/.ssh"
     if [ ! -f "${HOME}/.ssh/id_rsa" ]
     then
@@ -577,13 +582,13 @@ EOF
     sudo rm -f /etc/ssh/ssh_host_ed25519_key.pub
     sudo rm -f /etc/ssh/ssh_host_mldsa44_ed25519_key
     sudo rm -f /etc/ssh/ssh_host_mldsa44_ed25519_key.pub
-    
+
     sudo cp "${BASE_DIR}/home/.ssh/id_rsa" /etc/ssh/ssh_host_rsa_key
     sudo cp "${BASE_DIR}/home/.ssh/id_rsa.pub" /etc/ssh/ssh_host_rsa_key.pub
     sudo chmod 600 /etc/ssh/ssh_host_rsa_key
     sudo chmod 644 /etc/ssh/ssh_host_rsa_key.pub
     sudo chown root:root /etc/ssh/ssh_host_rsa_key /etc/ssh/ssh_host_rsa_key.pub
-    
+
     if [ "${DISTRO}" = "arch" ] || [ "${DISTRO}" = "archxfs" ]
     then
         sudo systemctl mask sshdgenkeys.service
@@ -598,9 +603,14 @@ EOF
 
 configure_vm_xrdp_ssl() {
     sudo rm -f /etc/xrdp/key.pem /etc/xrdp/cert.pem
-    sudo cp ${BASE_DIR}/home/.xrdp/key.pem /etc/xrdp/key.pem
-    sudo cp ${BASE_DIR}/home/.xrdp/cert.pem /etc/xrdp/cert.pem
-    sudo chown root:xrdp /etc/xrdp/key.pem /etc/xrdp/cert.pem
+    sudo cp "${BASE_DIR}/home/.xrdp/key.pem" /etc/xrdp/key.pem
+    sudo cp "${BASE_DIR}/home/.xrdp/cert.pem" /etc/xrdp/cert.pem
+    if [ "${DISTRO}" == "alpine" ]
+    then
+        sudo chown root:root /etc/xrdp/key.pem /etc/xrdp/cert.pem
+    else
+        sudo chown root:xrdp /etc/xrdp/key.pem /etc/xrdp/cert.pem
+    fi
     sudo chmod 640 /etc/xrdp/key.pem
     sudo chmod 644 /etc/xrdp/cert.pem
 }

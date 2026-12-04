@@ -58,6 +58,7 @@ closure() {
     then
         if grep -q "Debian" "/etc/os-release"
         then
+            DISTRO=debian
             debian_privileged
         elif grep -q "Ubuntu" "/etc/os-release"
         then

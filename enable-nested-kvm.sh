@@ -50,7 +50,7 @@ configure_persistence() {
     _conf_line="${1}"
     _conf_dir=$(dirname "${CONF_FILE}")
 
-    printf '\n% Configuring persistent setting in %s...\n' "${CONF_FILE}"
+    printf '\n%% Configuring persistent setting in %s...\n' "${CONF_FILE}"
     sudo mkdir -p "${_conf_dir}"
 
     # Using POSIX safe grep matching instead of bash specific flags
@@ -75,8 +75,10 @@ apply_live_changes() {
 
     # Split prompt and read to maintain POSIX standard compliance (-p is not valid in standard sh)
     printf "Do you want to apply changes live right now? (y/N): "
-    read -r _answer
-
+    if ! read -r _answer
+    then
+        _answer=""
+    fi
     # POSIX case-insensitive match check replacing bash regex evaluations
     case "${_answer}" in
         [Yy]*)
