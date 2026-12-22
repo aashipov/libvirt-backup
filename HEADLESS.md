@@ -1,18 +1,26 @@
 # Headless Linux
 
-# cloud-init flavor (TL;DR)
+Configure [Libvirt NSS module](https://libvirt.org/nss.html) or VM MAC to static IP via DHCP assignment (`virsh net-edit default`) first
+
+# cloud-init flavor (TL;DR 1)
 
 Rapid deployment from a cloud-init prototype
 
 Credentials `admin/admin`
-
-Configure [Libvirt NSS module](https://libvirt.org/nss.html) or VM MAC to static IP via DHCP assignment (`virsh net-edit default`) first
 
 ```sh
 testbed-builder.sh
 ```
 
 Follow script instructions
+
+# Debian 12 desktop 'golden image' (TL;DR 2)
+
+Opinionated headful/headless [desktop](https://github.com/aashipov/vm-images/tree/main/kiwi-ng/debian12/xfs/desktop) is available as qcow2, ova, vmdk in [desktop* Releases](https://github.com/aashipov/vm-images/releases).
+
+Credentials `admin/admin`, `root/root`.
+
+Point `.env` `DEBIAN_XFS_SRC_URL` to the qcow2 from the latest Release, issue `testbed-builder.sh debianxfs` from console & follow instructions.
 
 # Long read
 
