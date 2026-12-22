@@ -315,8 +315,8 @@ DHCP=yes
 EOF
     export DEBIAN_FRONTEND=noninteractive
     sudo apt-get update && sudo apt-get -y upgrade
-    sudo apt-get install -y cron git rsync acl qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils tree curl mc openssh-server systemd-resolved qemu-guest-agent
-    sudo apt-get install -y virt-manager weston winpr-utils xrdp xorgxrdp openbox chromium firefox-esr thunar xfce4-terminal xfce4-taskmanager mousepad gvfs gvfs-backends suckless-tools gnome-themes-extra adwaita-icon-theme
+    sudo apt-get install -y cron git rsync acl qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils tree curl mc openssh-server systemd-resolved qemu-guest-agent dnsmasq qemu-utils virtinst qemu-system ovmf
+    sudo apt-get install -y virt-manager weston winpr-utils xrdp xorgxrdp openbox chromium firefox-esr thunar xfce4-terminal xfce4-taskmanager mousepad gvfs gvfs-backends suckless-tools gnome-themes-extra adwaita-icon-theme freerdp2-x11 freerdp2-wayland xinit xserver-xorg xserver-xorg-input-libinput xserver-xorg-input-all
     sudo apt-get remove -y cloud-init
     sudo apt clean && sudo apt -y autoremove
     sudo systemctl enable --now cron
@@ -605,7 +605,7 @@ configure_vm_xrdp_ssl() {
     sudo rm -f /etc/xrdp/key.pem /etc/xrdp/cert.pem
     sudo cp "${BASE_DIR}/home/.xrdp/key.pem" /etc/xrdp/key.pem
     sudo cp "${BASE_DIR}/home/.xrdp/cert.pem" /etc/xrdp/cert.pem
-    if [ "${DISTRO}" == "alpine" ]
+    if [ "${DISTRO}" = "alpine" ]
     then
         sudo chown root:root /etc/xrdp/key.pem /etc/xrdp/cert.pem
     else
