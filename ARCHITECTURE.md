@@ -70,6 +70,8 @@ Kill sequence for a running backup job `./bc-kill.sh`
 
 Enterprise solutions like [Proxmox Backup Server](git://git.proxmox.com/git/proxmox-backup.git) are convoluted
 
+[VirtoMir](https://github.com/onurbaydas/VirtoMir) looks like a rising star, cockpit & cockpit-machines replacement, includes on-line/live backups
+
 [Bindings](https://gitlab.com/libvirt) for popular programming languages do exist. Those imply compilation, virtual machine overhead or both, which complicates release cadence
 
 POSIX Shell Command Language, grep, awk, an environment file make a simpler alternative to the above
