@@ -59,7 +59,10 @@ closure() {
         if grep -q "Debian" "/etc/os-release"
         then
             DISTRO=debian
-            debian_privileged
+            if yes_no_dialog "Do you want to install Debian packages? You only need this step for cloud-init image"
+            then
+                debian_privileged
+            fi
         elif grep -q "Ubuntu" "/etc/os-release"
         then
             DISTRO=ubuntu
@@ -105,7 +108,7 @@ closure() {
     configure_nested_vms
     configure_vm_ssh
     touch "${HOME}/configured"
-    
+
     unset DISTRO BASE_DIR
 }
 
