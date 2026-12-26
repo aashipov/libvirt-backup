@@ -59,7 +59,7 @@ closure() {
         if grep -q "Debian" "/etc/os-release"
         then
             DISTRO=debian
-            if yes_no_dialog "Do you want to install Debian packages? You only need this step for cloud-init image"
+            if yes_no_dialog "Do you want to install packages? You only need this for a cloud-init image"
             then
                 debian_privileged
             fi
@@ -86,7 +86,10 @@ closure() {
         elif grep -q "archlinux" "/etc/os-release"
         then
             DISTRO=arch
-            arch_privileged
+            if yes_no_dialog "Do you want to install packages? You only need this for a cloud-init image"
+            then
+                arch_privileged
+            fi
         elif grep -q "artixlinux" "/etc/os-release"
         then
             DISTRO=artix
