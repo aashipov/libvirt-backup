@@ -70,7 +70,10 @@ closure() {
         elif grep -q "AlmaLinux" "/etc/os-release"
         then
             DISTRO=alma
-            rhel_privileged
+            if yes_no_dialog "Do you want to install packages? You only need this for a cloud-init image"
+            then
+                rhel_privileged
+            fi
         elif grep -q "RED " "/etc/os-release"
         then
             DISTRO=redos
